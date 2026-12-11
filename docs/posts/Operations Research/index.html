@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Brandon Bright">
+<meta name="dcterms.date" content="2026-12-03">
+<meta name="description" content="Comparing direct shipping with a Little Rock distribution center using AMPL, CPLEX, and sensitivity analysis.">
+
+<title>Gulf Shrimp Distribution: Is a Distribution Center Worth It? – Brandon Bright E Portfolio</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e31584831b205ffbb2d98406f31c2a5b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Brandon Bright E Portfolio</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../resume.html"> 
+<span class="menu-text">Resume</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/brandon-bright-00843b242/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:btbright@uark.edu"> <i class="bi bi-inboxes" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Gulf Shrimp Distribution: Is a Distribution Center Worth It?</h1>
+                  <div>
+        <div class="description">
+          Comparing direct shipping with a Little Rock distribution center using AMPL, CPLEX, and sensitivity analysis.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Operations Research</div>
+                <div class="quarto-category">Optimization</div>
+                <div class="quarto-category">Supply Chain</div>
+                <div class="quarto-category">AMPL</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Brandon Bright </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 3, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#project-summary-skills-used" id="toc-project-summary-skills-used" class="nav-link active" data-scroll-target="#project-summary-skills-used">Project Summary &amp; Skills Used</a></li>
+  <li><a href="#project-development-process" id="toc-project-development-process" class="nav-link" data-scroll-target="#project-development-process">Project Development Process</a></li>
+  <li><a href="#key-features-results" id="toc-key-features-results" class="nav-link" data-scroll-target="#key-features-results">Key Features &amp; Results</a></li>
+  <li><a href="#my-reflection" id="toc-my-reflection" class="nav-link" data-scroll-target="#my-reflection">My Reflection</a></li>
+  <li><a href="#ai-use-project-materials" id="toc-ai-use-project-materials" class="nav-link" data-scroll-target="#ai-use-project-materials">AI Use &amp; Project Materials</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<section id="project-summary-skills-used" class="level2">
+<h2 class="anchored" data-anchor-id="project-summary-skills-used">Project Summary &amp; Skills Used</h2>
+<p>Would adding a distribution center actually save money, or would the extra handling and operating costs outweigh the transportation savings? Michael Schultz and I investigated that question for our INEG 26103 Operations Research project at the University of Arkansas.</p>
+<p>We modeled a hypothetical distributor buying Gulf shrimp from five supply locations and delivering to six customer regions in Arkansas and nearby states. The goal was to minimize weekly purchasing and shipping costs while meeting every customer’s demand and staying within supplier purchase limits and refrigerated truck capacity.</p>
+<p>Our baseline sent shipments directly from suppliers to customers. We then added an optional distribution center in Little Rock so the model could decide whether consolidating orders was worth the additional cost. We implemented the models in <strong>AMPL</strong> and solved them with <strong>CPLEX</strong> in Google Colab.</p>
+<p><strong>Teammate:</strong> Michael Schultz.</p>
+<p><strong>Industrial Engineering connection:</strong> This project combined supply chain planning, transportation, and mixed-integer optimization. Shipment quantities were continuous variables, truck counts were integers, and a binary variable controlled whether the distribution center opened.</p>
+<p>The main skills I used and developed were:</p>
+<ul>
+<li>Finding and organizing data to populate an optimization model.</li>
+<li>Reading AMPL formulations and checking solver output.</li>
+<li>Using sensitivity analysis to understand when a decision changes.</li>
+<li>Explaining mathematical work through documentation and presentation slides.</li>
+<li>Working with a teammate and reviewing how the parts of a model fit together.</li>
+</ul>
+</section>
+<section id="project-development-process" class="level2">
+<h2 class="anchored" data-anchor-id="project-development-process">Project Development Process</h2>
+<section id="starting-with-direct-shipping" class="level3">
+<h3 class="anchored" data-anchor-id="starting-with-direct-shipping">Starting with direct shipping</h3>
+<p>Our original question was how much shrimp to buy from each supplier for each customer region, and how many trucks those shipments would require. The supply locations were Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston. The customer regions were Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.</p>
+<p>Michael developed the baseline and extended models. My focus was gathering and organizing the parameter information, checking and interpreting the results, and putting the documentation and presentation together. I also worked through the outputs so I could explain what the solution meant instead of only reporting an objective value.</p>
+<p>The weekly case included <strong>120,000 pounds of demand</strong>, <strong>160,000 pounds of available purchases</strong>, and <strong>40,000 pounds of capacity per truck</strong>. We used shrimp-price research, consumption and population references, road-mileage estimates, a trucking cost benchmark, and refrigerated trailer information. Some inputs, including supplier purchase limits and the distribution center’s capacity and fixed cost, required assumptions to keep the project manageable. The model excluded the freezing process.</p>
+</section>
+<section id="why-we-added-a-distribution-center" class="level3">
+<h3 class="anchored" data-anchor-id="why-we-added-a-distribution-center">Why we added a distribution center</h3>
+<p>Our extension asked whether combining shipments before sending them to customers could reduce costs. In the final baseline solution, seven truck movements averaged only <strong>42.86%</strong> payload utilization, which helped illustrate that tradeoff.</p>
+<p>The extended model kept the original direct routes and added supplier-to-center and center-to-customer routes. It also included handling costs, a weekly fixed cost, a throughput limit, and a binary decision for using the center. That let the model compare both methods rather than forcing every shipment through a warehouse.</p>
+<div id="fig-distribution-network" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Suppliers can ship directly to customer markets or send shrimp through an optional Little Rock center. The suppliers are Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston; the customer markets are Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-distribution-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="model-network.svg" class="img-fluid figure-img" alt="Suppliers can ship directly to customer markets or send shrimp through an optional Little Rock center. The suppliers are Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston; the customer markets are Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribution-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The extension keeps direct delivery available while adding a consolidation option in Little Rock. This diagram shows the model’s routing choices, not a geographic map.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="roadblocks-and-changes" class="level3">
+<h3 class="anchored" data-anchor-id="roadblocks-and-changes">Roadblocks and changes</h3>
+<p>One challenge was finding information that matched the parameters we actually needed. Industry production figures are not the same as the amount an individual supplier would sell to our distributor in one week. We had to decide what to research, what to estimate, and what to treat as a hypothetical purchase limit.</p>
+<p>We also corrected several distance inputs before the final runs. Comparing both models with the same shared data and solver settings mattered because the final savings turned out to be small. A reporting-code syntax error was another reminder that even code used to summarize a solution needs to be checked.</p>
+</section>
+</section>
+<section id="key-features-results" class="level2">
+<h2 class="anchored" data-anchor-id="key-features-results">Key Features &amp; Results</h2>
+<section id="whole-trucks-change-the-shipping-decision" class="level3">
+<h3 class="anchored" data-anchor-id="whole-trucks-change-the-shipping-decision">Whole trucks change the shipping decision</h3>
+<p>The truck-capacity constraint was a small but important part of the model:</p>
+<p><span class="math display">\[
+x_{ij} \leq Qy_{ij}, \qquad y_{ij}\in\mathbb{Z}_{\geq 0}.
+\]</span></p>
+<p>Here, <span class="math inline">\(x_{ij}\)</span> is the pounds shipped on a route, <span class="math inline">\(Q\)</span> is truck capacity, and <span class="math inline">\(y_{ij}\)</span> is the number of truck movements. A shipment needs enough whole trucks even when it does not fill them. That creates a tradeoff between supplier prices, distance, and splitting orders across routes.</p>
+</section>
+<section id="fewer-truck-miles-did-not-mean-large-total-savings" class="level3">
+<h3 class="anchored" data-anchor-id="fewer-truck-miles-did-not-mean-large-total-savings">Fewer truck-miles did not mean large total savings</h3>
+<p>Both final runs reached an optimal solution in CPLEX with <code>mipgap=0</code>. The reported demand, supply, and truck-capacity checks showed no violations at the displayed precision. The extended model also passed its distribution-center flow and capacity checks.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Weekly result</th>
+<th style="text-align: right;">Direct shipping</th>
+<th style="text-align: right;">Optional distribution center</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Total cost</td>
+<td style="text-align: right;">$458,689.82</td>
+<td style="text-align: right;">$458,637.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Purchasing cost</td>
+<td style="text-align: right;">$449,500.00</td>
+<td style="text-align: right;">$449,500.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Transportation cost</td>
+<td style="text-align: right;">$9,189.82</td>
+<td style="text-align: right;">$6,337.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Center handling and fixed cost</td>
+<td style="text-align: right;">$0.00</td>
+<td style="text-align: right;">$2,800.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pounds delivered</td>
+<td style="text-align: right;">120,000</td>
+<td style="text-align: right;">120,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Truck movements</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Loaded truck-miles</td>
+<td style="text-align: right;">3,934</td>
+<td style="text-align: right;">2,713</td>
+</tr>
+</tbody>
+</table>
+<p>The center handled <strong>90,000 pounds</strong>, or <strong>60% of its throughput limit</strong>. Houma still sent 30,000 pounds directly to Little Rock. The other customer regions received their orders through the center. Galveston remained unused in both solutions.</p>
+<p>The extended plan reduced loaded truck-miles by about <strong>31%</strong>, but saved only <strong>$52.26 per week</strong>, calculated from the unrounded objectives. Handling and fixed costs absorbed almost all of the transportation savings. The nine movements count separate shipping legs, including inbound and outbound trips, rather than nine distinct physical trucks.</p>
+</section>
+<section id="sensitivity-analysis-explained-when-the-center-helped" class="level3">
+<h3 class="anchored" data-anchor-id="sensitivity-analysis-explained-when-the-center-helped">Sensitivity analysis explained when the center helped</h3>
+<p>We changed one cost parameter at a time and solved again to see when the model would stop using the center.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter tested</th>
+<th style="text-align: left;">Tested values with the center open</th>
+<th style="text-align: left;">Tested values with the center closed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Weekly fixed cost</td>
+<td style="text-align: left;">$500, $750, $1,000</td>
+<td style="text-align: left;">$1,250, $1,500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Handling cost per pound</td>
+<td style="text-align: left;">$0.010, $0.015, $0.020</td>
+<td style="text-align: left;">$0.025, $0.030</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Transportation cost per mile</td>
+<td style="text-align: left;">$2.3360, $2.5696, $2.8032</td>
+<td style="text-align: left;">$1.8688, $2.1024</td>
+</tr>
+</tbody>
+</table>
+<p>These experiments mattered more than the small difference between the two original objective values. Higher trucking costs made consolidation more attractive. Higher handling or fixed costs made direct delivery preferable. The model gave us a way to investigate those tradeoffs instead of assuming that a distribution center was automatically the better choice.</p>
+</section>
+</section>
+<section id="my-reflection" class="level2">
+<h2 class="anchored" data-anchor-id="my-reflection">My Reflection</h2>
+<p>The biggest thing I learned was that an optimal solution is only one part of an Operations Research project. I also need to understand where the inputs came from, whether the constraints represent the situation, and what changes would make the recommendation different.</p>
+<p>I was proud of the work I put into organizing the data and turning the output into an explanation. Seeing fewer truck-miles initially looked like a clear improvement, but breaking down the costs showed why the total savings were so small. That helped me get better at looking past the headline number.</p>
+<p>Working with Michael also meant I needed to understand a model I had not built entirely myself. Reviewing the formulation, running it, and connecting the variables to actual shipments helped me contribute to the project and communicate the results more clearly.</p>
+<p>The final project developed beyond our original direct-shipping question. The distribution-center extension and sensitivity experiments gave us a better understanding of when consolidation could help. If I continued the project, I would focus on actual supplier offers, more specific refrigerated transportation costs, and additional customer regions. I would then solve those scenarios to see how the recommendation changed.</p>
+<p>I now feel more confident reading an AMPL model, checking its output, and explaining why a mathematically optimal plan may still need more investigation before a business would use it.</p>
+</section>
+<section id="ai-use-project-materials" class="level2">
+<h2 class="anchored" data-anchor-id="ai-use-project-materials">AI Use &amp; Project Materials</h2>
+<p>We used ChatGPT to help with AMPL implementation, source research, reporting code, and model refinement. We checked and adjusted the suggestions, ran the models in CPLEX, and reviewed the results and feasibility checks. I used that support to understand and communicate the project rather than treating generated output as a finished answer.</p>
+<p><a href="presentation.pptx">Download the presentation and speaker notes</a></p>
+<section id="references-used-in-the-project" class="level3">
+<h3 class="anchored" data-anchor-id="references-used-in-the-project">References Used in the Project</h3>
+<ul>
+<li><a href="https://coastal.msstate.edu/shrimp-price-analysis">Mississippi State University: Shrimp Price Analysis</a></li>
+<li><a href="https://www.travelmath.com/drive-distance/">Travelmath: Driving Distance Calculator</a></li>
+<li><a href="https://truckingresearch.org/2026/07/new-atri-report-details-accelerating-costs-and-low-profitability-despite-cuts/">ATRI: Truck Operating Cost Benchmark</a></li>
+<li><a href="https://www.dsv.com/en-us/our-solutions/modes-of-transport/road-transport/trailer-sizes/refrigerated-trails-reefers">DSV: Refrigerated Trailer Specifications</a></li>
+<li><a href="https://aboutseafood.com/news/national-seafood-associations-top-10-list-finds-gains-for-some-species-despite-consumption-dip/">National Seafood Association: Seafood Consumption</a></li>
+<li><a href="https://www.census.gov/quickfacts/">U.S. Census Bureau: QuickFacts</a></li>
+<li><a href="https://augecoldstorage.com/cold-storage">Auge Co.: Cold Storage and Handling</a></li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/brandon-him-bright\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

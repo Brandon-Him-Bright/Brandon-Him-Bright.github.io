@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+<title id="title">Gulf Shrimp Distribution Network</title>
+<desc id="desc">Five supply locations can ship directly to six customer markets or use an optional distribution center in Little Rock. The center has equal inbound and outbound flow.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28758d"/></marker></defs>
+<rect width="1400" height="760" fill="#f4f8fa"/>
+<g font-family="Arial, sans-serif" fill="#17354a">
+<text x="60" y="76" font-size="40" font-weight="700">Gulf Shrimp Regional Distribution</text>
+<text x="60" y="119" font-size="23" fill="#526572">Direct delivery and optional consolidation through Little Rock</text>
+<path d="M300 265 V190 H1100 V265" stroke="#28758d" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+<text x="700" y="178" text-anchor="middle" font-size="24" fill="#28758d">Direct shipping remains available</text>
+<rect x="60" y="265" width="380" height="363" rx="10" fill="white" stroke="#cbdde3" stroke-width="2"/>
+<text x="90" y="310" font-size="29" font-weight="700">Supply locations</text>
+<g font-size="26"><text x="90" y="365">Lake Charles, LA</text><text x="90" y="415">Houma, LA</text><text x="90" y="465">Biloxi, MS</text><text x="90" y="515">Bayou La Batre, AL</text><text x="90" y="565">Galveston, TX</text></g>
+<rect x="535" y="355" width="330" height="178" rx="10" fill="#17354a"/>
+<g fill="white" text-anchor="middle"><text x="700" y="408" font-size="29" font-weight="700">Little Rock center</text><text x="700" y="451" font-size="24">Optional weekly use</text><text x="700" y="490" font-size="23">Inbound = outbound</text></g>
+<path d="M445 445 H520" stroke="#28758d" stroke-width="5" marker-end="url(#arrow)"/><path d="M873 445 H946" stroke="#28758d" stroke-width="5" marker-end="url(#arrow)"/>
+<rect x="960" y="265" width="380" height="363" rx="10" fill="white" stroke="#cbdde3" stroke-width="2"/>
+<text x="990" y="310" font-size="29" font-weight="700">Customer markets</text>
+<g font-size="26"><text x="990" y="357">Fayetteville, AR</text><text x="990" y="403">Little Rock, AR</text><text x="990" y="449">Fort Smith, AR</text><text x="990" y="495">Jonesboro, AR</text><text x="990" y="541">Springfield, MO</text><text x="990" y="587">Tulsa, OK</text></g>
+<text x="60" y="701" font-size="25" fill="#526572">120,000 lb delivered per week · 40,000 lb capacity per truck movement</text>
+</g></svg>

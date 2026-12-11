@@ -16,5 +16,11 @@
   },
   "resume.qmd": {
     "resume.html": "ac2f3147"
+  },
+  "posts/Operations Research/index.qmd": {
+    "index.html": "6dd12a37"
+  },
+  "posts/Data Visualization/B portfolio.qmd": {
+    "B portfolio.html": "40a9264b"
   }
 }

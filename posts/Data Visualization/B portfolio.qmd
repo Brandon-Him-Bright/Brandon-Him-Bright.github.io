@@ -1,14 +1,14 @@
 ---
 title: "Beyond the Box Score"
 author:
-name: Carson Hinz
-url: https://carsonhinz.github.io
-name: Watson Spear
-url: https://wspear17.github.io
-name: Brandon Bright
-url: https://brandonbright.github.io
-name: Luke Anet
-url: https://lanet-11.github.io
+  - name: Carson Hinz
+    url: https://carsonhinz.github.io
+  - name: Watson Spear
+    url: https://wspear17.github.io
+  - name: Brandon Bright
+    url: https://brandonbright.github.io
+  - name: Luke Anet
+    url: https://lanet-11.github.io
 date: "2026-11-13"
 categories: [analysis, excel, powerpoint, presentation, design]
 description: "A 26 season anaylsis of deeper nfl analytics"

@@ -1,27 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://your-website-url.example.com/resume.html</loc>
-    <lastmod>2026-02-27T16:48:30.112Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/resume.html</loc>
+    <lastmod>2026-12-11T00:46:24.479Z</lastmod>
   </url>
   <url>
-    <loc>https://your-website-url.example.com/posts/welcome/index.html</loc>
-    <lastmod>2026-02-27T15:17:27.743Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/posts/welcome/index.html</loc>
+    <lastmod>2026-12-11T00:46:27.106Z</lastmod>
   </url>
   <url>
-    <loc>https://your-website-url.example.com/index.html</loc>
-    <lastmod>2026-02-27T16:52:08.896Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/posts/Operations Research/index.html</loc>
+    <lastmod>2026-12-11T01:07:57.313Z</lastmod>
   </url>
   <url>
-    <loc>https://your-website-url.example.com/about.html</loc>
-    <lastmod>2026-02-27T16:34:38.371Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/index.html</loc>
+    <lastmod>2026-12-11T00:46:24.442Z</lastmod>
   </url>
   <url>
-    <loc>https://your-website-url.example.com/posts/post-with-code/index.html</loc>
-    <lastmod>2026-02-27T15:17:27.748Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/about.html</loc>
+    <lastmod>2026-12-11T00:46:24.411Z</lastmod>
   </url>
   <url>
-    <loc>https://your-website-url.example.com/projects.html</loc>
-    <lastmod>2026-02-27T16:34:44.913Z</lastmod>
+    <loc>https://brandon-him-bright.github.io/posts/Data Visualization/B portfolio.html</loc>
+    <lastmod>2026-12-11T01:04:49.060Z</lastmod>
+  </url>
+  <url>
+    <loc>https://brandon-him-bright.github.io/posts/post-with-code/index.html</loc>
+    <lastmod>2026-12-11T00:46:27.084Z</lastmod>
+  </url>
+  <url>
+    <loc>https://brandon-him-bright.github.io/projects.html</loc>
+    <lastmod>2026-12-11T00:46:24.468Z</lastmod>
   </url>
 </urlset>

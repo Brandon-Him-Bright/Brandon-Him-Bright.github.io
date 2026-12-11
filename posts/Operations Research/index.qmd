@@ -1,0 +1,121 @@
+---
+title: "Gulf Shrimp Distribution: Is a Distribution Center Worth It?"
+author: "Brandon Bright, Michael Shultz"
+date: "2026-12-03"
+categories: [Operations Research, Optimization, Supply Chain, AMPL]
+description: "Comparing direct shipping with a Little Rock distribution center using AMPL, CPLEX, and sensitivity analysis."
+image: model-network.svg
+image-alt: "Five Gulf Coast supply locations serve six regional markets through direct shipping or an optional Little Rock distribution center."
+toc: true
+toc-depth: 2
+execute:
+  eval: false
+---
+
+## Project Summary & Skills Used
+
+Would adding a distribution center actually save money, or would the extra handling and operating costs outweigh the transportation savings? Michael Schultz and I investigated that question for our INEG 26103 Operations Research project at the University of Arkansas.
+
+We modeled a hypothetical distributor buying Gulf shrimp from five supply locations and delivering to six customer regions in Arkansas and nearby states. The goal was to minimize weekly purchasing and shipping costs while meeting every customer's demand and staying within supplier purchase limits and refrigerated truck capacity.
+
+Our baseline sent shipments directly from suppliers to customers. We then added an optional distribution center in Little Rock so the model could decide whether consolidating orders was worth the additional cost. We implemented the models in **AMPL** and solved them with **CPLEX** in Google Colab.
+
+**Industrial Engineering connection:** This project combined supply chain planning, transportation, and mixed-integer optimization. Shipment quantities were continuous variables, truck counts were integers, and a binary variable controlled whether the distribution center opened.
+
+The main skills I used and developed were:
+
+-   Finding and organizing data to populate an optimization model.
+-   Reading AMPL formulations and checking solver output.
+-   Using sensitivity analysis to understand when a decision changes.
+-   Explaining mathematical work through documentation and presentation slides.
+-   Working with a teammate and reviewing how the parts of a model fit together.
+
+## Project Development Process
+
+### Starting with direct shipping
+
+Our original question was how much shrimp to buy from each supplier for each customer region, and how many trucks those shipments would require. The supply locations were Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston. The customer regions were Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.
+
+Michael developed the baseline and extended models. My focus was gathering and organizing the parameter information, checking and interpreting the results, and putting the documentation and presentation together. I also worked through the outputs so I could explain what the solution meant instead of only reporting an objective value.
+
+The weekly case included **120,000 pounds of demand**, **160,000 pounds of available purchases**, and **40,000 pounds of capacity per truck**. We used shrimp-price research, consumption and population references, road-mileage estimates, a trucking cost benchmark, and refrigerated trailer information. Some inputs, including supplier purchase limits and the distribution center's capacity and fixed cost, required assumptions to keep the project manageable. The model excluded the freezing process.
+
+### Why we added a distribution center
+
+Our extension asked whether combining shipments before sending them to customers could reduce costs. In the final baseline solution, seven truck movements averaged only **42.86%** payload utilization, which helped illustrate that tradeoff.
+
+The extended model kept the original direct routes and added supplier-to-center and center-to-customer routes. It also included handling costs, a weekly fixed cost, a throughput limit, and a binary decision for using the center. That let the model compare both methods rather than forcing every shipment through a warehouse.
+
+![The extension keeps direct delivery available while adding a consolidation option in Little Rock. This diagram shows the model's routing choices, not a geographic map.](model-network.svg){#fig-distribution-network fig-alt="Suppliers can ship directly to customer markets or send shrimp through an optional Little Rock center. The suppliers are Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston; the customer markets are Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa."}
+
+### Roadblocks and changes
+
+One challenge was finding information that matched the parameters we actually needed. Industry production figures are not the same as the amount an individual supplier would sell to our distributor in one week. We had to decide what to research, what to estimate, and what to treat as a hypothetical purchase limit.
+
+We also corrected several distance inputs before the final runs. Comparing both models with the same shared data and solver settings mattered because the final savings turned out to be small. A reporting-code syntax error was another reminder that even code used to summarize a solution needs to be checked.
+
+## Key Features & Results
+
+### Whole trucks change the shipping decision
+
+The truck-capacity constraint was a small but important part of the model:
+
+$$
+x_{ij} \leq Qy_{ij}, \qquad y_{ij}\in\mathbb{Z}_{\geq 0}.
+$$
+
+Here, $x_{ij}$ is the pounds shipped on a route, $Q$ is truck capacity, and $y_{ij}$ is the number of truck movements. A shipment needs enough whole trucks even when it does not fill them. That creates a tradeoff between supplier prices, distance, and splitting orders across routes.
+
+### Fewer truck-miles did not mean large total savings
+
+Both final runs reached an optimal solution in CPLEX with `mipgap=0`. The reported demand, supply, and truck-capacity checks showed no violations at the displayed precision. The extended model also passed its distribution-center flow and capacity checks.
+
+| Weekly result | Direct shipping | Optional distribution center |
+|:---|---:|---:|
+| Total cost | \$458,689.82 | \$458,637.57 |
+| Purchasing cost | \$449,500.00 | \$449,500.00 |
+| Transportation cost | \$9,189.82 | \$6,337.57 |
+| Center handling and fixed cost | \$0.00 | \$2,800.00 |
+| Pounds delivered | 120,000 | 120,000 |
+| Truck movements | 7 | 9 |
+| Loaded truck-miles | 3,934 | 2,713 |
+
+The center handled **90,000 pounds**, or **60% of its throughput limit**. Houma still sent 30,000 pounds directly to Little Rock. The other customer regions received their orders through the center. Galveston remained unused in both solutions.
+
+The extended plan reduced loaded truck-miles by about **31%**, but saved only **\$52.26 per week**, calculated from the unrounded objectives. Handling and fixed costs absorbed almost all of the transportation savings. The nine movements count separate shipping legs, including inbound and outbound trips, rather than nine distinct physical trucks.
+
+### Sensitivity analysis explained when the center helped
+
+We changed one cost parameter at a time and solved again to see when the model would stop using the center.
+
+| Parameter tested | Tested values with the center open | Tested values with the center closed |
+|:-----------------------|:-----------------------|:-----------------------|
+| Weekly fixed cost | \$500, \$750, \$1,000 | \$1,250, \$1,500 |
+| Handling cost per pound | \$0.010, \$0.015, \$0.020 | \$0.025, \$0.030 |
+| Transportation cost per mile | \$2.3360, \$2.5696, \$2.8032 | \$1.8688, \$2.1024 |
+
+These experiments mattered more than the small difference between the two original objective values. Higher trucking costs made consolidation more attractive. Higher handling or fixed costs made direct delivery preferable. The model gave us a way to investigate those tradeoffs instead of assuming that a distribution center was automatically the better choice.
+
+## My Reflection
+
+The biggest thing I learned was that an optimal solution is only one part of an Operations Research project. I also need to understand where the inputs came from, whether the constraints represent the situation, and what changes would make the recommendation different.
+
+I was proud of the work I put into organizing the data and turning the output into an explanation. Seeing fewer truck-miles initially looked like a clear improvement, but breaking down the costs showed why the total savings were so small. That helped me get better at looking past the headline number.
+
+Working with Michael also meant I needed to understand a model I had not built entirely myself. Reviewing the formulation, running it, and connecting the variables to actual shipments helped me contribute to the project and communicate the results more clearly.
+
+The final project developed beyond our original direct-shipping question. The distribution-center extension and sensitivity experiments gave us a better understanding of when consolidation could help. If I continued the project, I would focus on actual supplier offers, more specific refrigerated transportation costs, and additional customer regions. I would then solve those scenarios to see how the recommendation changed.
+
+I now feel more confident reading an AMPL model, checking its output, and explaining why a mathematically optimal plan may still need more investigation before a business would use it.
+
+[Download the presentation and speaker notes](presentation.pptx)
+
+### References
+
+-   [Mississippi State University: Shrimp Price Analysis](https://coastal.msstate.edu/shrimp-price-analysis)
+-   [Travelmath: Driving Distance Calculator](https://www.travelmath.com/drive-distance/)
+-   [ATRI: Truck Operating Cost Benchmark](https://truckingresearch.org/2026/07/new-atri-report-details-accelerating-costs-and-low-profitability-despite-cuts/)
+-   [DSV: Refrigerated Trailer Specifications](https://www.dsv.com/en-us/our-solutions/modes-of-transport/road-transport/trailer-sizes/refrigerated-trails-reefers)
+-   [National Seafood Association: Seafood Consumption](https://aboutseafood.com/news/national-seafood-associations-top-10-list-finds-gains-for-some-species-despite-consumption-dip/)
+-   [U.S. Census Bureau: QuickFacts](https://www.census.gov/quickfacts/)
+-   [Auge Co.: Cold Storage and Handling](https://augecoldstorage.com/cold-storage)

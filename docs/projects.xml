@@ -6,15 +6,240 @@
       version="2.0">
 <channel>
 <title>Brandon Bright E Portfolio</title>
-<link>https://your-website-url.example.com/projects.html</link>
-<atom:link href="https://your-website-url.example.com/projects.xml" rel="self" type="application/rss+xml"/>
+<link>https://brandon-him-bright.github.io/projects.html</link>
+<atom:link href="https://brandon-him-bright.github.io/projects.xml" rel="self" type="application/rss+xml"/>
 <description>A blog built with Quarto</description>
 <generator>quarto-1.8.25</generator>
-<lastBuildDate>Fri, 27 Feb 2026 06:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 03 Dec 2026 06:00:00 GMT</lastBuildDate>
+<item>
+  <title>Gulf Shrimp Distribution: Is a Distribution Center Worth It?</title>
+  <dc:creator>Brandon Bright</dc:creator>
+  <link>https://brandon-him-bright.github.io/posts/Operations Research/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="project-summary-skills-used" class="level2">
+<h2 class="anchored" data-anchor-id="project-summary-skills-used">Project Summary &amp; Skills Used</h2>
+<p>Would adding a distribution center actually save money, or would the extra handling and operating costs outweigh the transportation savings? Michael Schultz and I investigated that question for our INEG 26103 Operations Research project at the University of Arkansas.</p>
+<p>We modeled a hypothetical distributor buying Gulf shrimp from five supply locations and delivering to six customer regions in Arkansas and nearby states. The goal was to minimize weekly purchasing and shipping costs while meeting every customer’s demand and staying within supplier purchase limits and refrigerated truck capacity.</p>
+<p>Our baseline sent shipments directly from suppliers to customers. We then added an optional distribution center in Little Rock so the model could decide whether consolidating orders was worth the additional cost. We implemented the models in <strong>AMPL</strong> and solved them with <strong>CPLEX</strong> in Google Colab.</p>
+<p><strong>Teammate:</strong> Michael Schultz.</p>
+<p><strong>Industrial Engineering connection:</strong> This project combined supply chain planning, transportation, and mixed-integer optimization. Shipment quantities were continuous variables, truck counts were integers, and a binary variable controlled whether the distribution center opened.</p>
+<p>The main skills I used and developed were:</p>
+<ul>
+<li>Finding and organizing data to populate an optimization model.</li>
+<li>Reading AMPL formulations and checking solver output.</li>
+<li>Using sensitivity analysis to understand when a decision changes.</li>
+<li>Explaining mathematical work through documentation and presentation slides.</li>
+<li>Working with a teammate and reviewing how the parts of a model fit together.</li>
+</ul>
+</section>
+<section id="project-development-process" class="level2">
+<h2 class="anchored" data-anchor-id="project-development-process">Project Development Process</h2>
+<section id="starting-with-direct-shipping" class="level3">
+<h3 class="anchored" data-anchor-id="starting-with-direct-shipping">Starting with direct shipping</h3>
+<p>Our original question was how much shrimp to buy from each supplier for each customer region, and how many trucks those shipments would require. The supply locations were Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston. The customer regions were Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.</p>
+<p>Michael developed the baseline and extended models. My focus was gathering and organizing the parameter information, checking and interpreting the results, and putting the documentation and presentation together. I also worked through the outputs so I could explain what the solution meant instead of only reporting an objective value.</p>
+<p>The weekly case included <strong>120,000 pounds of demand</strong>, <strong>160,000 pounds of available purchases</strong>, and <strong>40,000 pounds of capacity per truck</strong>. We used shrimp-price research, consumption and population references, road-mileage estimates, a trucking cost benchmark, and refrigerated trailer information. Some inputs, including supplier purchase limits and the distribution center’s capacity and fixed cost, required assumptions to keep the project manageable. The model excluded the freezing process.</p>
+</section>
+<section id="why-we-added-a-distribution-center" class="level3">
+<h3 class="anchored" data-anchor-id="why-we-added-a-distribution-center">Why we added a distribution center</h3>
+<p>Our extension asked whether combining shipments before sending them to customers could reduce costs. In the final baseline solution, seven truck movements averaged only <strong>42.86%</strong> payload utilization, which helped illustrate that tradeoff.</p>
+<p>The extended model kept the original direct routes and added supplier-to-center and center-to-customer routes. It also included handling costs, a weekly fixed cost, a throughput limit, and a binary decision for using the center. That let the model compare both methods rather than forcing every shipment through a warehouse.</p>
+<div id="fig-distribution-network" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Suppliers can ship directly to customer markets or send shrimp through an optional Little Rock center. The suppliers are Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston; the customer markets are Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-distribution-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://brandon-him-bright.github.io/posts/Operations Research/model-network.svg" class="img-fluid figure-img" alt="Suppliers can ship directly to customer markets or send shrimp through an optional Little Rock center. The suppliers are Lake Charles, Houma, Biloxi, Bayou La Batre, and Galveston; the customer markets are Fayetteville, Little Rock, Fort Smith, Jonesboro, Springfield, and Tulsa.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribution-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The extension keeps direct delivery available while adding a consolidation option in Little Rock. This diagram shows the model’s routing choices, not a geographic map.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="roadblocks-and-changes" class="level3">
+<h3 class="anchored" data-anchor-id="roadblocks-and-changes">Roadblocks and changes</h3>
+<p>One challenge was finding information that matched the parameters we actually needed. Industry production figures are not the same as the amount an individual supplier would sell to our distributor in one week. We had to decide what to research, what to estimate, and what to treat as a hypothetical purchase limit.</p>
+<p>We also corrected several distance inputs before the final runs. Comparing both models with the same shared data and solver settings mattered because the final savings turned out to be small. A reporting-code syntax error was another reminder that even code used to summarize a solution needs to be checked.</p>
+</section>
+</section>
+<section id="key-features-results" class="level2">
+<h2 class="anchored" data-anchor-id="key-features-results">Key Features &amp; Results</h2>
+<section id="whole-trucks-change-the-shipping-decision" class="level3">
+<h3 class="anchored" data-anchor-id="whole-trucks-change-the-shipping-decision">Whole trucks change the shipping decision</h3>
+<p>The truck-capacity constraint was a small but important part of the model:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ax_%7Bij%7D%20%5Cleq%20Qy_%7Bij%7D,%20%5Cqquad%20y_%7Bij%7D%5Cin%5Cmathbb%7BZ%7D_%7B%5Cgeq%200%7D.%0A"></p>
+<p>Here, <img src="https://latex.codecogs.com/png.latex?x_%7Bij%7D"> is the pounds shipped on a route, <img src="https://latex.codecogs.com/png.latex?Q"> is truck capacity, and <img src="https://latex.codecogs.com/png.latex?y_%7Bij%7D"> is the number of truck movements. A shipment needs enough whole trucks even when it does not fill them. That creates a tradeoff between supplier prices, distance, and splitting orders across routes.</p>
+</section>
+<section id="fewer-truck-miles-did-not-mean-large-total-savings" class="level3">
+<h3 class="anchored" data-anchor-id="fewer-truck-miles-did-not-mean-large-total-savings">Fewer truck-miles did not mean large total savings</h3>
+<p>Both final runs reached an optimal solution in CPLEX with <code>mipgap=0</code>. The reported demand, supply, and truck-capacity checks showed no violations at the displayed precision. The extended model also passed its distribution-center flow and capacity checks.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Weekly result</th>
+<th style="text-align: right;">Direct shipping</th>
+<th style="text-align: right;">Optional distribution center</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Total cost</td>
+<td style="text-align: right;">$458,689.82</td>
+<td style="text-align: right;">$458,637.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Purchasing cost</td>
+<td style="text-align: right;">$449,500.00</td>
+<td style="text-align: right;">$449,500.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Transportation cost</td>
+<td style="text-align: right;">$9,189.82</td>
+<td style="text-align: right;">$6,337.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Center handling and fixed cost</td>
+<td style="text-align: right;">$0.00</td>
+<td style="text-align: right;">$2,800.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pounds delivered</td>
+<td style="text-align: right;">120,000</td>
+<td style="text-align: right;">120,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Truck movements</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Loaded truck-miles</td>
+<td style="text-align: right;">3,934</td>
+<td style="text-align: right;">2,713</td>
+</tr>
+</tbody>
+</table>
+<p>The center handled <strong>90,000 pounds</strong>, or <strong>60% of its throughput limit</strong>. Houma still sent 30,000 pounds directly to Little Rock. The other customer regions received their orders through the center. Galveston remained unused in both solutions.</p>
+<p>The extended plan reduced loaded truck-miles by about <strong>31%</strong>, but saved only <strong>$52.26 per week</strong>, calculated from the unrounded objectives. Handling and fixed costs absorbed almost all of the transportation savings. The nine movements count separate shipping legs, including inbound and outbound trips, rather than nine distinct physical trucks.</p>
+</section>
+<section id="sensitivity-analysis-explained-when-the-center-helped" class="level3">
+<h3 class="anchored" data-anchor-id="sensitivity-analysis-explained-when-the-center-helped">Sensitivity analysis explained when the center helped</h3>
+<p>We changed one cost parameter at a time and solved again to see when the model would stop using the center.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter tested</th>
+<th style="text-align: left;">Tested values with the center open</th>
+<th style="text-align: left;">Tested values with the center closed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Weekly fixed cost</td>
+<td style="text-align: left;">$500, $750, $1,000</td>
+<td style="text-align: left;">$1,250, $1,500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Handling cost per pound</td>
+<td style="text-align: left;">$0.010, $0.015, $0.020</td>
+<td style="text-align: left;">$0.025, $0.030</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Transportation cost per mile</td>
+<td style="text-align: left;">$2.3360, $2.5696, $2.8032</td>
+<td style="text-align: left;">$1.8688, $2.1024</td>
+</tr>
+</tbody>
+</table>
+<p>These experiments mattered more than the small difference between the two original objective values. Higher trucking costs made consolidation more attractive. Higher handling or fixed costs made direct delivery preferable. The model gave us a way to investigate those tradeoffs instead of assuming that a distribution center was automatically the better choice.</p>
+</section>
+</section>
+<section id="my-reflection" class="level2">
+<h2 class="anchored" data-anchor-id="my-reflection">My Reflection</h2>
+<p>The biggest thing I learned was that an optimal solution is only one part of an Operations Research project. I also need to understand where the inputs came from, whether the constraints represent the situation, and what changes would make the recommendation different.</p>
+<p>I was proud of the work I put into organizing the data and turning the output into an explanation. Seeing fewer truck-miles initially looked like a clear improvement, but breaking down the costs showed why the total savings were so small. That helped me get better at looking past the headline number.</p>
+<p>Working with Michael also meant I needed to understand a model I had not built entirely myself. Reviewing the formulation, running it, and connecting the variables to actual shipments helped me contribute to the project and communicate the results more clearly.</p>
+<p>The final project developed beyond our original direct-shipping question. The distribution-center extension and sensitivity experiments gave us a better understanding of when consolidation could help. If I continued the project, I would focus on actual supplier offers, more specific refrigerated transportation costs, and additional customer regions. I would then solve those scenarios to see how the recommendation changed.</p>
+<p>I now feel more confident reading an AMPL model, checking its output, and explaining why a mathematically optimal plan may still need more investigation before a business would use it.</p>
+</section>
+<section id="ai-use-project-materials" class="level2">
+<h2 class="anchored" data-anchor-id="ai-use-project-materials">AI Use &amp; Project Materials</h2>
+<p>We used ChatGPT to help with AMPL implementation, source research, reporting code, and model refinement. We checked and adjusted the suggestions, ran the models in CPLEX, and reviewed the results and feasibility checks. I used that support to understand and communicate the project rather than treating generated output as a finished answer.</p>
+<p><a href="presentation.pptx">Download the presentation and speaker notes</a></p>
+<section id="references-used-in-the-project" class="level3">
+<h3 class="anchored" data-anchor-id="references-used-in-the-project">References Used in the Project</h3>
+<ul>
+<li><a href="https://coastal.msstate.edu/shrimp-price-analysis">Mississippi State University: Shrimp Price Analysis</a></li>
+<li><a href="https://www.travelmath.com/drive-distance/">Travelmath: Driving Distance Calculator</a></li>
+<li><a href="https://truckingresearch.org/2026/07/new-atri-report-details-accelerating-costs-and-low-profitability-despite-cuts/">ATRI: Truck Operating Cost Benchmark</a></li>
+<li><a href="https://www.dsv.com/en-us/our-solutions/modes-of-transport/road-transport/trailer-sizes/refrigerated-trails-reefers">DSV: Refrigerated Trailer Specifications</a></li>
+<li><a href="https://aboutseafood.com/news/national-seafood-associations-top-10-list-finds-gains-for-some-species-despite-consumption-dip/">National Seafood Association: Seafood Consumption</a></li>
+<li><a href="https://www.census.gov/quickfacts/">U.S. Census Bureau: QuickFacts</a></li>
+<li><a href="https://augecoldstorage.com/cold-storage">Auge Co.: Cold Storage and Handling</a></li>
+</ul>
+
+
+</section>
+</section>
+
+ ]]></description>
+  <category>Operations Research</category>
+  <category>Optimization</category>
+  <category>Supply Chain</category>
+  <category>AMPL</category>
+  <guid>https://brandon-him-bright.github.io/posts/Operations Research/</guid>
+  <pubDate>Thu, 03 Dec 2026 06:00:00 GMT</pubDate>
+  <media:content url="https://brandon-him-bright.github.io/posts/Operations Research/model-network.svg" medium="image" type="image/svg+xml"/>
+</item>
+<item>
+  <title>Beyond the Box Score</title>
+  <dc:creator>Carson Hinz</dc:creator>
+  <dc:creator>Watson Spear</dc:creator>
+  <dc:creator>Brandon Bright</dc:creator>
+  <dc:creator>Luke Anet</dc:creator>
+  <link>https://brandon-him-bright.github.io/posts/Data Visualization/B portfolio.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><img src="https://brandon-him-bright.github.io/posts/Data Visualization/intro.png" class="img-fluid" alt="intro"> Has home field advantage changed over time? We chose this question because this is one of the most known edges in sports, but does it still matter as much as it used to. We saw a significant drop off in average home win margin at the end of the 2019 season into the 2020 season due to the stadiums being empty from COVID. For each season from 1999 to 2025, we used COUNTIFS to count the games played and AVERAGEIFS to find the average home margin of victory. We used a time series line chart because it clearly shows change from season to season. We added a dashed line marking the 2.39-point average and labeled the 2019 low point. <img src="https://brandon-him-bright.github.io/posts/Data Visualization/q1.png" class="img-fluid" alt="q1"></p>
+<p>Which teams are most favored when playing at home? A lot of stadiums are notorious for being hard to play. We wanted to see which teams oddsmakers actually expect to win at home. For each team, we used COUNTIFS to count home games and AVERAGEIFS to find the team’s average point spread at home. The New England Patriots were the most favored at home and the Browns, Raiders, Cardinals, and Jets were underdogs at home on average. We used a horizontal bar chart to visualize this. It is sorted from highest to lowest, highlighted the top. <img src="https://brandon-him-bright.github.io/posts/Data Visualization/q2.png" class="img-fluid" alt="q2"></p>
+<p>How cold or hot are NFL games? The NFL season starts in August and ends in February. They play in cities from Minneapolis to Dallas and New York to L.A. So we wanted to know what conditions a typical game is actually played in. We created 10°F temperature bins from −10°F to 110°F and used COUNTIFS to count how many games were in each bin. We chose a histogram because it shows the shape of the entire temperature distribution rather than just one average. <img src="https://brandon-him-bright.github.io/posts/Data Visualization/q3.png" class="img-fluid" alt="q3"></p>
+<p>Do oddsmakers expect fewer points when it is windy? Wind affects a lot of different outcomes in a football game. Passing and kicking accuracy becomes much harder so you’d expect the windy days to be lower scoring. The game total over/under lines tell you exactly how much the oddsmakers think the teams are going to score. The line has a slight trend downward but not to much. This may be because of the shift most teams are making to an indoor stadium. To make the pattern clearer, we grouped games into wind ranges and used COUNTIFS and AVERAGEIFS to find the average over/under in each range. We added a linear trendline to show the overall direction, and placed a table of average over/under lines by wind range beside the chart so the small drop is easy to see.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://brandon-him-bright.github.io/posts/Data Visualization/q4.png" class="img-fluid figure-img"></p>
+<figcaption>q4</figcaption>
+</figure>
+</div>
+
+
+
+ ]]></description>
+  <category>analysis</category>
+  <category>excel</category>
+  <category>powerpoint</category>
+  <category>presentation</category>
+  <category>design</category>
+  <guid>https://brandon-him-bright.github.io/posts/Data Visualization/B portfolio.html</guid>
+  <pubDate>Fri, 13 Nov 2026 06:00:00 GMT</pubDate>
+  <media:content url="https://brandon-him-bright.github.io/posts/Data Visualization/intro.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
 <item>
   <title>Post With Code</title>
   <dc:creator>Harlow Malloc</dc:creator>
-  <link>https://your-website-url.example.com/posts/post-with-code/</link>
+  <link>https://brandon-him-bright.github.io/posts/post-with-code/</link>
   <description><![CDATA[ 
 
 
@@ -41,14 +266,14 @@ font-style: inherit;">1</span></span></code></pre></div></div>
   <category>news</category>
   <category>code</category>
   <category>analysis</category>
-  <guid>https://your-website-url.example.com/posts/post-with-code/</guid>
+  <guid>https://brandon-him-bright.github.io/posts/post-with-code/</guid>
   <pubDate>Fri, 27 Feb 2026 06:00:00 GMT</pubDate>
-  <media:content url="https://your-website-url.example.com/posts/post-with-code/image.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://brandon-him-bright.github.io/posts/post-with-code/image.jpg" medium="image" type="image/jpeg"/>
 </item>
 <item>
   <title>Welcome To My Blog</title>
   <dc:creator>Tristan O&#39;Malley</dc:creator>
-  <link>https://your-website-url.example.com/posts/welcome/</link>
+  <link>https://brandon-him-bright.github.io/posts/welcome/</link>
   <description><![CDATA[ 
 
 
@@ -56,14 +281,14 @@ font-style: inherit;">1</span></span></code></pre></div></div>
 
 
 <p>This is the first post in a Quarto blog. Welcome!</p>
-<p><img src="https://your-website-url.example.com/posts/welcome/thumbnail.jpg" class="img-fluid"></p>
+<p><img src="https://brandon-him-bright.github.io/posts/welcome/thumbnail.jpg" class="img-fluid"></p>
 <p>Since this post doesn’t specify an explicit <code>image</code>, the first image in the post will be used in the listing page of posts.</p>
 
 
 
  ]]></description>
   <category>news</category>
-  <guid>https://your-website-url.example.com/posts/welcome/</guid>
+  <guid>https://brandon-him-bright.github.io/posts/welcome/</guid>
   <pubDate>Tue, 24 Feb 2026 06:00:00 GMT</pubDate>
 </item>
 </channel>
